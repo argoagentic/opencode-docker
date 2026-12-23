@@ -13,9 +13,36 @@ Docker-образы opencode для Docker Desktop и Linux. Два тега: м
 
 Архитектура: `linux/amd64` (x86_64). Бинарник opencode лежит в образе в сжатом виде и распаковывается в том при первом запуске. Контейнер стартует от root только для `chown` тома, затем сбрасывает права на UID/GID `PUID`/`PGID` (по умолчанию 1000:1000). Внутри работает пользователь `opencode`.
 
+Без аргументов контейнер работает в режиме `auto`: при наличии TTY запускается TUI, без TTY (кнопка Run в Docker Desktop) запускается сервер `opencode serve` на `0.0.0.0:4096`. Если `OPENCODE_PASSWORD` пуст, пароль генерируется один раз, сохраняется в томе в `~/.local/state/opencode/server-password` с правами `600` и печатается в лог строкой `OpenCode server password: ...`. В образе объявлен том `/home/opencode`, поэтому настройки сохраняются и при запуске из Docker Desktop без ручного `-v`.
+
+## Параметры запуска и значения по умолчанию
+
+| Параметр | Где задаётся | Значение по умолчанию |
+| --- | --- | --- |
+| Режим запуска | `OPENCODE_MODE` в образе | `auto`: TTY → TUI, без TTY → сервер |
+| Команда сервера | `entrypoint.sh` | `opencode serve --hostname 0.0.0.0 --port 4096` |
+| Порт контейнера | `OPENCODE_PORT` в образе | `4096` |
+| Порт на хосте | `run.ps1`, `run.sh`, `OpenCode.cmd`, Compose | `127.0.0.1:4096` |
+| Пароль сервера | `OPENCODE_PASSWORD` | Пусто: случайный пароль в томе и логе |
+| Том состояния | `Dockerfile`, скрипты, Compose | `opencode-home` → `/home/opencode` |
+| Рабочий каталог | `Dockerfile`, скрипты, Compose | `/workspace`; в скриптах текущая папка, в Compose `.` |
+| Диски Windows | `run.ps1`, `OpenCode.cmd` | все фиксированные диски: `C:\` → `/host/c`, `D:\` → `/host/d`, ... |
+| Профиль пользователя | `run.ps1`, `OpenCode.cmd`, Compose | `%USERPROFILE%` → `/host/home` |
+| Сеть до модели на хосте | скрипты, Compose | `--add-host host.docker.internal:host-gateway` |
+| Пользователь контейнера | `Dockerfile`, скрипты | `PUID=1000`, `PGID=1000`; в Linux-скриптах текущие UID/GID |
+| Терминал | `Dockerfile`, скрипты | `TERM=xterm-256color`, `LANG=C.UTF-8` |
+| Образ | скрипты, Compose | `opencode-docker:slim`, при наличии образ из GHCR |
+| Имена контейнеров | скрипты | `opencode` для TUI, `opencode-server` для сервера |
+| Compose-проект | `compose.yaml` | `opencode-docker` |
+| Версия opencode | `.env.example`, `compose.yaml` | `2.6.7` для Compose, последний стабильный релиз для `build.ps1`/`build.sh` |
+
+Все значения можно переопределить переменной окружения, флагом скрипта или параметром `docker run`.
+
 ## Быстрый старт из GHCR
 
 Права администратора на хосте не нужны, если Docker Desktop уже установлен и пользователь входит в группу `docker-users`.
+
+Запуск из Docker Desktop без командной строки: загрузите образ, нажмите Run и при необходимости укажите порт `4096` в Optional settings. Контейнер запустит сервер, пароль будет в Logs. В этом режиме диски Windows не монтируются; для доступа к ним используйте `OpenCode.cmd` или команды ниже.
 
 Windows:
 
@@ -103,7 +130,7 @@ cd docker
 .\run.ps1 -Serve
 ```
 
-Сервер слушает `127.0.0.1:4096` на хосте. Пароль сервер печатает в лог при старте; свой пароль задаётся переменной `OPENCODE_PASSWORD`, например `$env:OPENCODE_PASSWORD='секрет'; .\run.ps1 -Serve`. Порт меняется через `-Port`.
+Сервер слушает `127.0.0.1:4096` на хосте. При пустом `OPENCODE_PASSWORD` пароль генерируется один раз, сохраняется в томе в `~/.local/state/opencode/server-password` и печатается в лог строкой `OpenCode server password: ...`. Свой пароль задаётся переменной `OPENCODE_PASSWORD`, например `$env:OPENCODE_PASSWORD='секрет'; .\run.ps1 -Serve`. Порт меняется через `-Port`.
 
 Произвольные аргументы opencode передаются после параметров скрипта:
 
@@ -118,9 +145,10 @@ cd docker
 ```powershell
 cd docker
 Copy-Item .env.example .env
-# поправить OPENCODE_HOST_HOME и OPENCODE_WORKDIR в .env
 docker compose run --rm opencode
 ```
+
+`compose.yaml` использует значения по умолчанию из `.env.example`: текущая папка в `/workspace`, `USERPROFILE` в `/host/home`, порт `127.0.0.1:4096`. Файл `.env` нужен только для переопределения значений; на Linux укажите `OPENCODE_HOST_DRIVE_C=/` и `OPENCODE_HOST_HOME=/home/<пользователь>`.
 
 Запуск сервера через Compose:
 

@@ -88,6 +88,7 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 $name = if ($Serve) { "opencode-server" } else { "opencode" }
+$mode = if ($Serve) { "server" } else { "tui" }
 
 & docker container inspect $name 2>$null | Out-Null
 if ($LASTEXITCODE -eq 0) {
@@ -103,6 +104,9 @@ $runArgs = @(
   "--name", $name,
   "--hostname", "opencode",
   "--add-host", "host.docker.internal:host-gateway",
+  "-e", "OPENCODE_MODE=$mode",
+  "-e", "OPENCODE_HOST=0.0.0.0",
+  "-e", "OPENCODE_PORT=4096",
   "-v", "${volume}:/home/opencode",
   "-v", "${work}:/workspace",
   "-w", "/workspace"

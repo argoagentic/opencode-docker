@@ -68,7 +68,12 @@ ENV HOME=/home/opencode \
     XDG_STATE_HOME=/home/opencode/.local/state \
     PATH=/home/opencode/.local/bin:/home/opencode/.opencode/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
     LANG=C.UTF-8 \
-    BUN_RUNTIME_TRANSPILER_CACHE_PATH=0
+    BUN_RUNTIME_TRANSPILER_CACHE_PATH=0 \
+    PUID=1000 \
+    PGID=1000 \
+    OPENCODE_MODE=auto \
+    OPENCODE_HOST=0.0.0.0 \
+    OPENCODE_PORT=4096
 
 RUN apk add --no-cache \
       bash \
@@ -105,6 +110,7 @@ COPY --chmod=0755 entrypoint.sh /usr/local/bin/entrypoint.sh
 
 WORKDIR /workspace
 EXPOSE 4096
+VOLUME ["/home/opencode"]
 STOPSIGNAL SIGTERM
 
 ENTRYPOINT ["/sbin/tini", "--", "/usr/local/bin/entrypoint.sh"]

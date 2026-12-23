@@ -18,6 +18,9 @@ services:
       TERM: ${TERM:-xterm-256color}
       PUID: ${PUID:-1000}
       PGID: ${PGID:-1000}
+      OPENCODE_MODE: ${OPENCODE_MODE:-auto}
+      OPENCODE_HOST: ${OPENCODE_HOST:-0.0.0.0}
+      OPENCODE_PASSWORD: ${OPENCODE_PASSWORD:-}
     env_file:
       - path: .env
         required: false
@@ -29,7 +32,7 @@ services:
       - opencode-home:/home/opencode
       - ${OPENCODE_WORKDIR:-.}:/workspace
       - ${OPENCODE_HOST_DRIVE_C:-C:\\}:/host/c
-      - ${OPENCODE_HOST_HOME:-.}:/host/home
+      - ${OPENCODE_HOST_HOME:-${USERPROFILE:-.}}:/host/home
 
 volumes:
   opencode-home:

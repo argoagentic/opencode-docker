@@ -44,7 +44,8 @@ docker volume inspect "${VOLUME}" >/dev/null 2>&1 || docker volume create "${VOL
 
 WORKDIR="$(cd "${WORKDIR}" && pwd)"
 NAME="opencode"
-if [ "${SERVE}" = "1" ]; then NAME="opencode-server"; fi
+MODE="tui"
+if [ "${SERVE}" = "1" ]; then NAME="opencode-server"; MODE="server"; fi
 
 if docker container inspect "${NAME}" >/dev/null 2>&1; then
   if [ "$(docker inspect -f '{{.State.Running}}' "${NAME}" 2>/dev/null || true)" = "true" ]; then
@@ -62,6 +63,9 @@ ARGS=(
   -e "TERM=${TERM:-xterm-256color}"
   -e "PUID=$(id -u)"
   -e "PGID=$(id -g)"
+  -e "OPENCODE_MODE=${MODE}"
+  -e "OPENCODE_HOST=0.0.0.0"
+  -e "OPENCODE_PORT=4096"
   -v "${VOLUME}:/home/opencode"
   -v "${WORKDIR}:/workspace"
   -w /workspace

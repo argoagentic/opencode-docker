@@ -5,7 +5,7 @@
 ## Структура
 
 - `docker/Dockerfile`: multi-stage сборка `linux/amd64`, цели `slim` и `full`, загрузка официального релизного бинарника с проверкой SHA256.
-- `docker/entrypoint.sh`: `PUID`/`PGID`, распаковка бинарника в `/home/opencode/.opencode/bin/opencode`, выбор более новой версии из тома, перезапуск TUI после обновления.
+- `docker/entrypoint.sh`: `PUID`/`PGID`, распаковка бинарника в `/home/opencode/.opencode/bin/opencode`, выбор более новой версии из тома, перезапуск TUI после обновления, режимы `OPENCODE_MODE=auto|tui|server`, пароль сервера в томе.
 - `docker/build.ps1`, `build.sh`, `run.ps1`, `run.sh`, `export.ps1`, `export.sh`, `import.ps1`, `import.sh`: сборка, запуск, перенос образа и тома.
 - `docker/OpenCode.cmd`: запуск `run.ps1` двойным кликом из проводника Windows.
 - `docker/compose.yaml`, `docker/.env.example`: запуск через Compose.
@@ -21,6 +21,7 @@
 ## Правила
 
 - Образ должен оставаться компактным; новые пакеты добавлять только при необходимости.
+- Значения по умолчанию из README (`OPENCODE_MODE=auto`, порты 4096, том `opencode-home`, `PUID`/`PGID=1000`) должны оставаться в образе и скриптах.
 - Секреты, конфиги и обновлённый бинарник живут в томе `opencode-home`, не в образе.
 - Скрипты хранить с LF и правами `100755` для `.sh`.
 - После изменения `Dockerfile` или `entrypoint.sh` пересобрать `slim` и `full` и проверить версию, `PUID`/`PGID`, `serve`, обновление, экспорт и импорт.
