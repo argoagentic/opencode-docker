@@ -1,6 +1,6 @@
 # OpenCode Docker
 
-Неофициальные Docker-образы OpenCode: `slim` (305 МБ) и `full` (679 МБ, Node.js, Python, Bun). Исходный код OpenCode: https://github.com/anomalyco/opencode.
+Неофициальные Docker-образы OpenCode для Docker Desktop и Docker на Linux: `slim` (305 МБ) и `full` (679 МБ, Node.js, Python, Bun). Исходный код OpenCode: https://github.com/anomalyco/opencode.
 
 ## Запуск за 5 шагов
 
