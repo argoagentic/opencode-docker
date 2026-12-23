@@ -13,15 +13,67 @@ param(
 
 $ErrorActionPreference = "Continue"
 $dockerDir = $PSScriptRoot
+$work = (Resolve-Path -LiteralPath $WorkDir).Path
 
 if (-not $Image) {
-  $Image = "opencode-docker:$Tag"
+  $candidates = @("opencode-docker:$Tag")
+  if ($Tag -eq "slim") {
+    $candidates += @(
+      "ghcr.io/argoagentic/opencode-docker:latest",
+      "ghcr.io/argoagentic/opencode-docker:slim"
+    )
+  } else {
+    $candidates += @("ghcr.io/argoagentic/opencode-docker:full")
+  }
+  foreach ($candidate in $candidates) {
+    & docker image inspect $candidate 2>$null | Out-Null
+    if ($LASTEXITCODE -eq 0) {
+      $Image = $candidate
+      break
+    }
+  }
+  if (-not $Image) {
+    $Image = "opencode-docker:$Tag"
+  }
 }
 
+$imagePresent = $false
 & docker image inspect $Image 2>$null | Out-Null
-if ($LASTEXITCODE -ne 0) {
+if ($LASTEXITCODE -eq 0) {
+  $imagePresent = $true
+}
+
+if (-not $imagePresent) {
+  $archives = @(
+    (Join-Path $dockerDir "image.tar"),
+    (Join-Path (Get-Location).Path "image.tar"),
+    (Join-Path $work "image.tar")
+  ) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -Unique
+  foreach ($archive in $archives) {
+    Write-Host "Loading image from $archive"
+    $loaded = & docker load -i $archive 2>&1
+    $loaded | ForEach-Object { Write-Host $_ }
+    if ($LASTEXITCODE -ne 0) {
+      throw "docker load failed: $archive"
+    }
+    & docker image inspect $Image 2>$null | Out-Null
+    if ($LASTEXITCODE -ne 0) {
+      $match = ($loaded | Select-String -Pattern "Loaded image:\s*(\S+)" | Select-Object -Last 1)
+      if ($match) {
+        $Image = $match.Matches[0].Groups[1].Value
+      }
+    }
+    & docker image inspect $Image 2>$null | Out-Null
+    if ($LASTEXITCODE -eq 0) {
+      $imagePresent = $true
+      break
+    }
+  }
+}
+
+if (-not $imagePresent) {
   if ($NoBuild) {
-    throw "Image '$Image' not found. Run build.ps1 first."
+    throw "Image '$Image' not found. Load image.tar or run build.ps1 first."
   }
   & (Join-Path $dockerDir "build.ps1") -Target $Tag -Image "opencode-docker"
   if ($LASTEXITCODE -ne 0) {
@@ -35,7 +87,6 @@ if ($LASTEXITCODE -ne 0) {
   & docker volume create $volume | Out-Null
 }
 
-$work = (Resolve-Path -LiteralPath $WorkDir).Path
 $name = if ($Serve) { "opencode-server" } else { "opencode" }
 
 & docker container inspect $name 2>$null | Out-Null

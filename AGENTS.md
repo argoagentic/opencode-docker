@@ -7,6 +7,7 @@
 - `docker/Dockerfile`: multi-stage сборка `linux/amd64`, цели `slim` и `full`, загрузка официального релизного бинарника с проверкой SHA256.
 - `docker/entrypoint.sh`: `PUID`/`PGID`, распаковка бинарника в `/home/opencode/.opencode/bin/opencode`, выбор более новой версии из тома, перезапуск TUI после обновления.
 - `docker/build.ps1`, `build.sh`, `run.ps1`, `run.sh`, `export.ps1`, `export.sh`, `import.ps1`, `import.sh`: сборка, запуск, перенос образа и тома.
+- `docker/OpenCode.cmd`: запуск `run.ps1` двойным кликом из проводника Windows.
 - `docker/compose.yaml`, `docker/.env.example`: запуск через Compose.
 - `.github/workflows/docker-publish.yml`: публикация в `ghcr.io/argoagentic/opencode-docker` тегов `latest`, `slim`, `full`, `<версия>`, `<версия>-full`.
 

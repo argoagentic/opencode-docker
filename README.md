@@ -46,6 +46,18 @@ cd docker
 Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 ```
 
+### Запуск двойным кликом
+
+`docker\OpenCode.cmd` запускает TUI без ручного ввода команды. Скрипт создаёт том `opencode-home`, монтирует текущую папку, все локальные диски и профиль пользователя, выбирает существующий образ `opencode-docker:slim` или образ из GHCR, а при их отсутствии загружает `image.tar` из папки `docker`.
+
+Скопируйте папку `docker` из репозитория на компьютер с Docker Desktop и запустите `OpenCode.cmd`. Чтобы открыть в opencode конкретный проект, создайте ярлык на `OpenCode.cmd` и укажите проект в поле «Рабочая папка» ярлыка или запустите скрипт из терминала в нужной папке:
+
+```powershell
+C:\путь\к\opencode-docker\docker\OpenCode.cmd
+```
+
+Сервер с веб-интерфейсом: `OpenCode.cmd -Serve`.
+
 `run.ps1` создаёт том `opencode-home`, монтирует:
 
 - текущий каталог в `/workspace` (рабочий каталог открывается сразу);
