@@ -1,43 +1,56 @@
 # OpenCode Docker
 
-Неофициальные Docker-образы OpenCode для Docker Desktop: `slim` (305 МБ) и `full` (679 МБ, Node.js, Python, Bun). Исходный код OpenCode: https://github.com/anomalyco/opencode.
+Неофициальные Docker-образы OpenCode: `slim` (305 МБ) и `full` (679 МБ, Node.js, Python, Bun). Исходный код OpenCode: https://github.com/anomalyco/opencode.
 
 ## Запуск за 5 шагов
 
-1. Запустите Docker Desktop и скачайте образ:
+1. Запустите Docker Desktop (Windows) или Docker (Linux).
+
+2. Скачайте образ:
 
 ```powershell
 docker pull ghcr.io/argoagentic/opencode-docker:latest
 ```
 
-Для полного образа: `docker pull ghcr.io/argoagentic/opencode-docker:full`.
+Для полного образа используйте тег `:full`.
 
-2. Скачайте репозиторий кнопкой Code → Download ZIP и распакуйте или клонируйте:
+3. Запустите контейнер из папки проекта.
 
-```powershell
-git clone https://github.com/argoagentic/opencode-docker.git
-```
-
-3. Откройте PowerShell в папке проекта, который хотите открыть в OpenCode.
-
-4. Запустите TUI:
+Windows PowerShell:
 
 ```powershell
-C:\путь\к\opencode-docker\docker\OpenCode.cmd -NoBuild
+$work = (Get-Location).Path
+docker run -d --name opencode --restart unless-stopped `
+  --add-host host.docker.internal:host-gateway `
+  -p 127.0.0.1:4096:4096 `
+  -v opencode-home:/home/opencode `
+  -v "${work}:/workspace" `
+  -v "C:\:/host/c" `
+  -v "${env:USERPROFILE}:/host/home" `
+  ghcr.io/argoagentic/opencode-docker:latest
 ```
 
-Для полного образа добавьте `-Tag full`:
+Linux:
+
+```bash
+docker run -d --name opencode --restart unless-stopped \
+  --add-host host.docker.internal:host-gateway \
+  -p 127.0.0.1:4096:4096 \
+  -e PUID=$(id -u) \
+  -e PGID=$(id -g) \
+  -v opencode-home:/home/opencode \
+  -v "$PWD:/workspace" \
+  -v "/:/host/root" \
+  -v "$HOME:/host/home" \
+  ghcr.io/argoagentic/opencode-docker:latest
+```
+
+4. Посмотрите пароль:
 
 ```powershell
-C:\путь\к\opencode-docker\docker\OpenCode.cmd -Tag full -NoBuild
+docker logs opencode
 ```
 
-5. Для веб-интерфейса запустите:
+5. Откройте `http://127.0.0.1:4096`, логин `opencode`, пароль из логов.
 
-```powershell
-C:\путь\к\opencode-docker\docker\OpenCode.cmd -NoBuild -Serve
-```
-
-Откройте `http://127.0.0.1:4096`, логин `opencode`, пароль выводится в консоль.
-
-`/workspace` — папка проекта, `/host/c`, `/host/d`, ... — локальные диски, `/host/home` — профиль пользователя. Настройки, MCP, плагины и обновления хранятся в томе `opencode-home`.
+`/workspace` — папка проекта, `/host/c` (Windows) или `/host/root` (Linux) — диски, `/host/home` — профиль пользователя. Настройки, MCP, плагины и обновления хранятся в томе `opencode-home`.
